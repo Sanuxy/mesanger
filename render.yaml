@@ -1,0 +1,34 @@
+# Минимальный конфиг для Render.com (бесплатный план)
+#
+# ⚠️ Важно: на бесплатном тарифе persistent disk недоступен,
+# поэтому БД (data.db) будет сбрасываться при перезапуске сервиса.
+# Это нормально для демо/тестов. Для production раскомментируй блок `disk` и
+# смени plan: starter (~$7/мес), либо переключись на Postgres.
+
+services:
+  - type: web
+    name: messenger
+    runtime: node
+    region: frankfurt           # или oregon, singapore, ohio, virginia
+    plan: free
+    buildCommand: npm run render-build
+    startCommand: npm run render-start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: JWT_SECRET
+        generateValue: true
+      # Для free-плана БД лежит во временной FS:
+      - key: DB_PATH
+        value: ./server/data.db
+    healthCheckPath: /api/stickers
+    autoDeploy: true
+
+# --- Для production (платный плана) раскомментируй: ---
+#    disk:
+#      name: messenger-data
+#      mountPath: /data
+#      sizeGB: 1
+#    envVars:
+#      - key: DB_PATH
+#        value: /data/data.db
